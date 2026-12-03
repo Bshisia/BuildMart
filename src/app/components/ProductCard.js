@@ -27,7 +27,7 @@ export default function ProductCard({ product, onAddToCart }) {
           </span>
         )}
         <button 
-          onClick={() => onAddToCart(product.id)}
+          onClick={() => onAddToCart(product)}
           className="absolute top-2 right-2 bg-white dark:bg-gray-700 p-2 rounded-full shadow hover:bg-gray-100 dark:hover:bg-gray-600"
         >
           <i className="fas fa-cart-plus text-gray-600 dark:text-gray-300"></i>
@@ -65,7 +65,7 @@ export default function ProductCard({ product, onAddToCart }) {
         )}
         
         <button 
-          onClick={() => onAddToCart(product.id)}
+          onClick={() => onAddToCart(product)}
           className="w-full mt-3 bg-primary text-white py-2 rounded-lg font-medium hover:bg-blue-700 transition"
         >
           Add to Cart
