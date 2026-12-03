@@ -46,7 +46,7 @@ export default function DailyDeals({ deals, onAddToCart }) {
                   Only {deal.unitsLeft} units left
                 </div>
                 <button 
-                  onClick={() => onAddToCart(deal.id)}
+                  onClick={() => onAddToCart(deal)}
                   className="w-full mt-3 bg-red-600 text-white py-2 rounded-lg font-medium hover:bg-red-700 transition"
                 >
                   Buy Now
