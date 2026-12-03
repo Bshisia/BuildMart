@@ -2,11 +2,14 @@
 
 import PageLayout from '../components/PageLayout';
 import DailyDeals from '../components/DailyDeals';
+import { useCart } from '../components/CartContext';
 import { dailyDeals } from '../data';
 
 export default function DealsPage() {
-  const addToCart = (id) => {
-    console.log('Add to cart:', id);
+  const { addToCart } = useCart();
+
+  const handleAddToCart = (deal) => {
+    addToCart(deal);
   };
 
   return (
@@ -16,7 +19,7 @@ export default function DealsPage() {
         <p className="text-gray-600">Limited time offers on construction materials and equipment</p>
       </div>
 
-      <DailyDeals deals={dailyDeals} onAddToCart={addToCart} />
+      <DailyDeals deals={dailyDeals} onAddToCart={handleAddToCart} />
     </PageLayout>
   );
 }
