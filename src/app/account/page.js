@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../components/AuthProvider';
@@ -33,6 +33,7 @@ export default function AccountPage() {
                 </div>
                 <h2 className="text-xl font-bold dark:text-white">{user.name}</h2>
                 <p className="text-gray-600 dark:text-gray-400">{user.email}</p>
+                <span className="inline-block mt-2 px-2 py-1 text-xs font-semibold rounded-full text-blue-600 dark:text-blue-400 border border-blue-600 dark:border-blue-400">{user.role?.charAt(0).toUpperCase() + user.role.slice(1)}</span>
               </div>
               
               <nav className="space-y-2">
@@ -88,9 +89,9 @@ export default function AccountPage() {
               <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                 <i className="fas fa-box-open text-4xl mb-4"></i>
                 <p>No orders yet</p>
-                <a href="/" className="text-primary hover:underline mt-2 inline-block">
+                <Link href="/" className="text-primary hover:underline mt-2 inline-block">
                   Start Shopping
-                </a>
+                </Link>
               </div>
             </div>
           </div>
