@@ -2,6 +2,7 @@
 
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
+import { useCart } from '../components/CartContext';
 
 const toolsProducts = [
   { id: 301, name: "Makita Cordless Drill", price: 12500, originalPrice: 14500, discount: 14, rating: 4.8, reviews: 256, image: "https://picsum.photos/300/300?random=301", alt: "Makita Drill", brand: "Makita", delivery: "Free delivery" },
@@ -15,9 +16,7 @@ const toolsProducts = [
 ];
 
 export default function ToolsPage() {
-  const addToCart = (id) => {
-    console.log('Add to cart:', id);
-  };
+  const { addToCart } = useCart();
 
   return (
     <PageLayout>
