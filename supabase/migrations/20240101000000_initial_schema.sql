@@ -13,6 +13,7 @@ create table public.profiles (
   phone text,
   address text,
   city text,
+  role text default 'customer' check (role in ('customer', 'supplier', 'admin')),
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -198,6 +199,7 @@ create table public.addresses (
   phone text,
   address_line text,
   city text,
+  role text default 'customer' check (role in ('customer', 'supplier', 'admin')),
   county text,
   is_default boolean default false,
   created_at timestamptz default now()
@@ -334,8 +336,8 @@ using ( bucket_id = 'images' and auth.role() = 'authenticated' );
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, full_name, email, avatar_url)
-  values (new.id, new.raw_user_meta_data->>'full_name', new.email, new.raw_user_meta_data->>'avatar_url');
+  insert into public.profiles (id, full_name, email, avatar_url, role)
+  values (new.id, new.raw_user_meta_data->>'full_name', new.email, new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'role');
   return new;
 end;
 $$;
