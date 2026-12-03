@@ -2,6 +2,7 @@
 
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
+import { useCart } from '../components/CartContext';
 
 const paintsProducts = [
   { id: 401, name: "Crown Paints 20L White", price: 4500, originalPrice: 5200, discount: 13, rating: 4.4, reviews: 178, image: "https://picsum.photos/300/300?random=401", alt: "Crown Paint White", brand: "Crown", delivery: "Free delivery" },
@@ -13,9 +14,7 @@ const paintsProducts = [
 ];
 
 export default function PaintsPage() {
-  const addToCart = (id) => {
-    console.log('Add to cart:', id);
-  };
+  const { addToCart } = useCart();
 
   return (
     <PageLayout>
