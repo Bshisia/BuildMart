@@ -2,6 +2,7 @@
 
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
+import { useCart } from '../components/CartContext';
 
 const steelProducts = [
   { id: 201, name: "Y8 Steel Bars 6m", price: 850, originalPrice: 1000, discount: 15, rating: 4.6, reviews: 89, image: "https://picsum.photos/300/300?random=201", alt: "Y8 Steel Bars", brand: "SteelCorp", delivery: "Free delivery" },
@@ -13,9 +14,7 @@ const steelProducts = [
 ];
 
 export default function SteelPage() {
-  const addToCart = (id) => {
-    console.log('Add to cart:', id);
-  };
+  const { addToCart } = useCart();
 
   return (
     <PageLayout>
