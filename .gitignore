@@ -33,6 +33,17 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# AI assistant / generated docs (not project source)
+.claude/
+CODE_INDEX.md
+DARK_MODE_SUMMARY.md
+
+# Capacitor native build output
+/android/
+
+# Supabase temp files
+supabase/.temp/
+
 # vercel
 .vercel
 
