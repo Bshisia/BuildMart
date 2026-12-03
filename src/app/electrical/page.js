@@ -2,6 +2,7 @@
 
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
+import { useCart } from '../components/CartContext';
 
 const electricalProducts = [
   { id: 601, name: "Copper Wire 2.5mm 100m", price: 8500, originalPrice: 10500, discount: 19, rating: 4.7, reviews: 134, image: "https://picsum.photos/300/300?random=601", alt: "Copper Wire", brand: "WireTech", delivery: "Free delivery" },
@@ -13,9 +14,7 @@ const electricalProducts = [
 ];
 
 export default function ElectricalPage() {
-  const addToCart = (id) => {
-    console.log('Add to cart:', id);
-  };
+  const { addToCart } = useCart();
 
   return (
     <PageLayout>
