@@ -1,30 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import Header from './Header';
 import Footer from './Footer';
 import CartModal from './CartModal';
+import { useCart } from './CartContext';
 import { navigationItems } from '../data';
 
 export default function PageLayout({ children }) {
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-
-  const updateQuantity = (productId, action) => {
-    setCart(prevCart => {
-      return prevCart.map(item => {
-        if (item.id === productId) {
-          const newQuantity = action === 'increase' ? item.quantity + 1 : item.quantity - 1;
-          return { ...item, quantity: Math.max(0, newQuantity) };
-        }
-        return item;
-      }).filter(item => item.quantity > 0);
-    });
-  };
-
-  const removeFromCart = (productId) => {
-    setCart(prevCart => prevCart.filter(item => item.id !== productId));
-  };
+  const { cart, updateQuantity, removeFromCart, isCartOpen, setIsCartOpen } = useCart();
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
