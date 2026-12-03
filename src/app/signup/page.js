@@ -6,11 +6,18 @@ import Link from 'next/link';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../components/AuthProvider';
 
+const USER_ROLES = [
+  { value: 'customer', label: 'Customer', description: 'Buy construction materials' },
+  { value: 'supplier', label: 'Supplier', description: 'Sell construction materials' },
+  { value: 'admin', label: 'Administrator', description: 'Manage the platform' }
+];
+
 export default function SignupPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState('customer');
   const [error, setError] = useState('');
   const { signup } = useAuth();
   const router = useRouter();
@@ -29,7 +36,7 @@ export default function SignupPage() {
       return;
     }
 
-    const result = signup(name, email, password);
+    const result = signup(name, email, password, role);
     if (result.success) {
       router.push('/');
     } else {
@@ -42,7 +49,7 @@ export default function SignupPage() {
       <div className="max-w-md mx-auto mt-10">
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8">
           <h1 className="text-3xl font-bold text-center text-secondary dark:text-white mb-6">Create Account</h1>
-          
+
           {error && (
             <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-400 px-4 py-3 rounded mb-4">
               {error}
@@ -96,6 +103,31 @@ export default function SignupPage() {
                 placeholder="••••••••"
                 required
               />
+            </div>
+
+            <div className="mb-6">
+              <label className="block text-gray-700 dark:text-gray-300 font-medium mb-2">Register as</label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {USER_ROLES.map((r) => (
+                  <label
+                    key={r.value}
+                    className={`cursor-pointer rounded-lg border p-3 text-left transition ${role === r.value ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-800 hover:border-blue-400'}`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value={r.value}
+                      checked={role === r.value}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="mr-2 mt-1 text-blue-600 dark:text-blue-400"
+                    />
+                    <div>
+                      <div className="font-medium text-gray-800 dark:text-white">{r.label}</div>
+                      <div className="text-xs text-gray-500 dark:text-gray-400">{r.description}</div>
+                    </div>
+                  </label>
+                ))}
+              </div>
             </div>
 
             <button
