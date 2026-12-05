@@ -3,6 +3,7 @@
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
 import { useCart } from '../components/CartContext';
+import { useSupplierProducts } from '../components/useSupplierProducts';
 
 const paintsProducts = [
   { id: 401, name: "Crown Paints 20L White", price: 4500, originalPrice: 5200, discount: 13, rating: 4.4, reviews: 178, image: "https://picsum.photos/300/300?random=401", alt: "Crown Paint White", brand: "Crown", delivery: "Free delivery" },
@@ -15,6 +16,7 @@ const paintsProducts = [
 
 export default function PaintsPage() {
   const { addToCart } = useCart();
+  const products = useSupplierProducts('paints', paintsProducts);
 
   return (
     <PageLayout>
@@ -24,7 +26,7 @@ export default function PaintsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {paintsProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
