@@ -3,6 +3,7 @@
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
 import { useCart } from '../components/CartContext';
+import { useSupplierProducts } from '../components/useSupplierProducts';
 
 const steelProducts = [
   { id: 201, name: "Y8 Steel Bars 6m", price: 850, originalPrice: 1000, discount: 15, rating: 4.6, reviews: 89, image: "https://picsum.photos/300/300?random=201", alt: "Y8 Steel Bars", brand: "SteelCorp", delivery: "Free delivery" },
@@ -15,6 +16,7 @@ const steelProducts = [
 
 export default function SteelPage() {
   const { addToCart } = useCart();
+  const products = useSupplierProducts('steel', steelProducts);
 
   return (
     <PageLayout>
@@ -24,7 +26,7 @@ export default function SteelPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {steelProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
