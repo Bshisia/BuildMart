@@ -1,4 +1,10 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useAuth } from './AuthProvider';
+
 export default function CartModal({ isOpen, onClose, cart, onUpdateQuantity, onRemoveItem }) {
+  const { user } = useAuth();
+  const router = useRouter();
   if (!isOpen) return null;
 
   const cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
@@ -65,7 +71,17 @@ export default function CartModal({ isOpen, onClose, cart, onUpdateQuantity, onR
               <span className="font-semibold dark:text-white">Subtotal:</span>
               <span className="font-bold text-lg dark:text-white">KES {cartTotal.toLocaleString()}</span>
             </div>
-            <button className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+            <button
+              onClick={() => {
+                onClose();
+                if (user) {
+                  router.push('/checkout');
+                } else {
+                  router.push('/login?redirect=/checkout');
+                }
+              }}
+              className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            >
               Proceed to Checkout
             </button>
             <button 
