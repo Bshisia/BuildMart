@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 
 const AuthContext = createContext({
@@ -11,12 +12,14 @@ const AuthContext = createContext({
   isCustomer: () => false,
   isSupplier: () => false,
   isAdmin: () => false,
+  isSuperAdmin: () => false,
   loading: true,
 });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     let mounted = true;
@@ -82,7 +85,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const USER_ROLES = ['customer', 'supplier', 'admin'];
+  const USER_ROLES = ['customer', 'supplier', 'admin', 'superadmin'];
 
   const signup = async (name, email, password, role = 'customer') => {
     if (!USER_ROLES.includes(role)) {
@@ -133,6 +136,7 @@ export function AuthProvider({ children }) {
   const isCustomer = () => user && user.role === 'customer';
   const isSupplier = () => user && user.role === 'supplier';
   const isAdmin = () => user && user.role === 'admin';
+  const isSuperAdmin = () => user && user.role === 'superadmin';
 
   const logout = async () => {
     try {
@@ -143,10 +147,11 @@ export function AuthProvider({ children }) {
     }
     setUser(null);
     localStorage.removeItem('user');
+    router.push('/');
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, signup, isCustomer, isSupplier, isAdmin, loading }}>
+    <AuthContext.Provider value={{ user, login, logout, signup, isCustomer, isSupplier, isAdmin, isSuperAdmin, loading }}>
       {children}
     </AuthContext.Provider>
   );
