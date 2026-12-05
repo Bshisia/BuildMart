@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Categories from './components/Categories';
@@ -13,6 +13,17 @@ import { useCart } from './components/CartContext';
 
 export default function Home() {
   const { cart, addToCart, updateQuantity, removeFromCart, isCartOpen, setIsCartOpen } = useCart();
+  const [allProducts, setAllProducts] = useState(featuredProducts);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('buildmart_products');
+    if (saved) {
+      try {
+        const supplierProducts = JSON.parse(saved);
+        setAllProducts([...featuredProducts, ...supplierProducts]);
+      } catch {}
+    }
+  }, []);
 
   const showNotification = (message) => {
     const notification = document.createElement('div');
@@ -38,7 +49,7 @@ export default function Home() {
       <main className="container mx-auto px-4 py-6">
         <Hero />
         <Categories categories={categories} />
-        <FeaturedProducts products={featuredProducts} onAddToCart={handleAddToCart} />
+        <FeaturedProducts products={allProducts} onAddToCart={handleAddToCart} />
         <DailyDeals deals={dailyDeals} onAddToCart={handleAddToCart} />
         <Brands brands={brands} />
       </main>
