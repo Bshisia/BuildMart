@@ -3,6 +3,7 @@
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
 import { useCart } from '../components/CartContext';
+import { useSupplierProducts } from '../components/useSupplierProducts';
 
 const cementProducts = [
   { id: 101, name: "Bamburi Cement 50kg", price: 850, originalPrice: 950, discount: 11, rating: 4.5, reviews: 124, image: "https://picsum.photos/300/300?random=101", alt: "Bamburi Cement", brand: "Bamburi", delivery: "Free delivery" },
@@ -15,6 +16,7 @@ const cementProducts = [
 
 export default function CementPage() {
   const { addToCart } = useCart();
+  const products = useSupplierProducts('cement', cementProducts);
 
   return (
     <PageLayout>
@@ -24,7 +26,7 @@ export default function CementPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {cementProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
