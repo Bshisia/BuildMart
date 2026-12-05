@@ -5,6 +5,79 @@ import { useRouter } from 'next/navigation';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../components/AuthProvider';
 
+function ImageUploadField({ images, onChange }) {
+  const [urlInput, setUrlInput] = useState('');
+  const canAdd = images.length < 4;
+
+  const addFile = (e) => {
+    const files = Array.from(e.target.files || []).slice(0, 4 - images.length);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => onChange([...images, reader.result].slice(0, 4));
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  const addUrl = () => {
+    const url = urlInput.trim();
+    if (!url || !canAdd) return;
+    onChange([...images, url]);
+    setUrlInput('');
+  };
+
+  const remove = (i) => onChange(images.filter((_, idx) => idx !== i));
+
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        Images <span className="text-xs text-gray-400">({images.length}/4)</span>
+      </label>
+
+      {images.length > 0 && (
+        <div className="flex gap-2 flex-wrap mb-3">
+          {images.map((src, i) => (
+            <div key={i} className="relative">
+              <img src={src} alt={`img${i}`} className="w-20 h-20 object-cover rounded-lg border dark:border-gray-600" />
+              <button type="button" onClick={() => remove(i)}
+                className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600">
+                ×
+              </button>
+              {i === 0 && <span className="absolute bottom-0 left-0 right-0 text-center text-[10px] bg-black/50 text-white rounded-b-lg">Main</span>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {canAdd && (
+        <>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={addFile}
+            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-gray-800 dark:file:text-blue-400 mb-2"
+          />
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addUrl())}
+              placeholder="Paste image URL and press Add"
+              className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+            />
+            <button type="button" onClick={addUrl}
+              className="px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition">
+              Add
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function SupplierPage() {
   const { user, logout, isSupplier } = useAuth();
   const router = useRouter();
@@ -35,7 +108,7 @@ export default function SupplierPage() {
 
   const [editingProduct, setEditingProduct] = useState(null);
   const [productForm, setProductForm] = useState({
-    name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', image: ''
+    name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', images: []
   });
   const [showAddProduct, setShowAddProduct] = useState(false);
 
@@ -55,6 +128,7 @@ export default function SupplierPage() {
 
   const handleAddProduct = (e) => {
     e.preventDefault();
+    const images = productForm.images.length ? productForm.images : ['https://picsum.photos/300/300?random=new'];
     const newProduct = {
       id: Date.now(),
       name: productForm.name,
@@ -63,7 +137,8 @@ export default function SupplierPage() {
       discount: productForm.discount ? parseInt(productForm.discount) : undefined,
       rating: 5,
       reviews: 0,
-      image: productForm.image || 'https://picsum.photos/300/300?random=new',
+      images,
+      image: images[0],
       alt: productForm.name,
       brand: productForm.brand,
       delivery: productForm.delivery,
@@ -72,14 +147,15 @@ export default function SupplierPage() {
     };
     setProducts([...products, newProduct]);
     setShowAddProduct(false);
-    setProductForm({ name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', image: '' });
+    setProductForm({ name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', images: [] });
   };
 
   const handleUpdateProduct = (e) => {
     e.preventDefault();
-    setProducts(products.map(p => p.id === editingProduct.id ? { ...editingProduct, ...productForm, price: parseFloat(productForm.price), supplier: user.email } : p));
+    const images = productForm.images.length ? productForm.images : ['https://picsum.photos/300/300?random=new'];
+    setProducts(products.map(p => p.id === editingProduct.id ? { ...editingProduct, ...productForm, images, image: images[0], price: parseFloat(productForm.price), supplier: user.email } : p));
     setEditingProduct(null);
-    setProductForm({ name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', image: '' });
+    setProductForm({ name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', images: [] });
   };
 
   const handleDeleteProduct = (id) => {
@@ -98,13 +174,13 @@ export default function SupplierPage() {
       brand: product.brand || '',
       delivery: product.delivery || '',
       category: product.category || '',
-      image: product.image || '',
+      images: product.images || (product.image ? [product.image] : []),
     });
   };
 
   const cancelEdit = () => {
     setEditingProduct(null);
-    setProductForm({ name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', image: '' });
+    setProductForm({ name: '', price: '', originalPrice: '', discount: '', brand: '', delivery: '', category: 'cement', images: [] });
   };
 
   return (
@@ -341,34 +417,10 @@ export default function SupplierPage() {
                   <option value="deals">Daily Deals</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Image</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => setProductForm({ ...productForm, image: reader.result });
-                    reader.readAsDataURL(file);
-                  }}
-                  className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-gray-800 dark:file:text-blue-400"
-                />
-                {productForm.image && (
-                  <img src={productForm.image} alt="Preview" className="mt-2 w-24 h-24 object-cover rounded" />
-                )}
-                <div className="mt-2">
-                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Or paste image URL</label>
-                  <input
-                    type="text"
-                    value={productForm.image?.startsWith('data:') ? '' : productForm.image}
-                    onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-              </div>
+              <ImageUploadField
+                images={productForm.images}
+                onChange={(images) => setProductForm({ ...productForm, images })}
+              />
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Delivery</label>
                 <input
@@ -476,34 +528,10 @@ export default function SupplierPage() {
                   <option value="deals">Daily Deals</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Image</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => setProductForm({ ...productForm, image: reader.result });
-                    reader.readAsDataURL(file);
-                  }}
-                  className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-gray-800 dark:file:text-blue-400"
-                />
-                {productForm.image && (
-                  <img src={productForm.image} alt="Preview" className="mt-2 w-24 h-24 object-cover rounded" />
-                )}
-                <div className="mt-2">
-                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Or paste image URL</label>
-                  <input
-                    type="text"
-                    value={productForm.image?.startsWith('data:') ? '' : productForm.image}
-                    onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                    placeholder="https://example.com/image.jpg"
-                  />
-                </div>
-              </div>
+              <ImageUploadField
+                images={productForm.images}
+                onChange={(images) => setProductForm({ ...productForm, images })}
+              />
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Delivery</label>
                 <input

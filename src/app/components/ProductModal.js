@@ -22,14 +22,16 @@ export default function ProductModal({ product, onClose, onAddToCart }) {
   const [selectedImg, setSelectedImg] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
-  // Generate extra photo variants from the same product image seed
+  // Use product.images if available, otherwise generate picsum variants
   const seed = product.image?.match(/random=(\w+)/)?.[1] || product.id;
-  const photos = [
-    product.image,
-    `https://picsum.photos/600/600?random=${seed}a`,
-    `https://picsum.photos/600/600?random=${seed}b`,
-    `https://picsum.photos/600/600?random=${seed}c`,
-  ];
+  const photos = product.images?.length
+    ? product.images.slice(0, 4)
+    : [
+        product.image,
+        `https://picsum.photos/600/600?random=${seed}a`,
+        `https://picsum.photos/600/600?random=${seed}b`,
+        `https://picsum.photos/600/600?random=${seed}c`,
+      ];
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
