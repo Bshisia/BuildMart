@@ -3,6 +3,7 @@
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
 import { useCart } from '../components/CartContext';
+import { useSupplierProducts } from '../components/useSupplierProducts';
 
 const plumbingProducts = [
   { id: 501, name: "PVC Pipes 4-inch 6m", price: 1200, originalPrice: 1350, discount: 11, rating: 4.3, reviews: 67, image: "https://picsum.photos/300/300?random=501", alt: "PVC Pipes", brand: "PipeMaster", delivery: "Free delivery" },
@@ -15,6 +16,7 @@ const plumbingProducts = [
 
 export default function PlumbingPage() {
   const { addToCart } = useCart();
+  const products = useSupplierProducts('plumbing', plumbingProducts);
 
   return (
     <PageLayout>
@@ -24,7 +26,7 @@ export default function PlumbingPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {plumbingProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
