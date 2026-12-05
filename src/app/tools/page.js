@@ -3,6 +3,7 @@
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
 import { useCart } from '../components/CartContext';
+import { useSupplierProducts } from '../components/useSupplierProducts';
 
 const toolsProducts = [
   { id: 301, name: "Makita Cordless Drill", price: 12500, originalPrice: 14500, discount: 14, rating: 4.8, reviews: 256, image: "https://picsum.photos/300/300?random=301", alt: "Makita Drill", brand: "Makita", delivery: "Free delivery" },
@@ -17,6 +18,7 @@ const toolsProducts = [
 
 export default function ToolsPage() {
   const { addToCart } = useCart();
+  const products = useSupplierProducts('tools', toolsProducts);
 
   return (
     <PageLayout>
@@ -26,7 +28,7 @@ export default function ToolsPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {toolsProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
