@@ -2,6 +2,8 @@
 
 import { useCart } from '../components/CartContext';
 import { useSupplierProducts } from '../components/useSupplierProducts';
+import PageLayout from '../components/PageLayout';
+import ProductCard from '../components/ProductCard';
 
 export default function DoorsPage() {
   const { addToCart } = useCart();
