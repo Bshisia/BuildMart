@@ -4,19 +4,28 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import PageLayout from '../components/PageLayout';
 import { useAuth } from '../components/AuthProvider';
+import { uploadProductImage } from '@/lib/supabase';
 
 function ImageUploadField({ images, onChange }) {
   const [urlInput, setUrlInput] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const canAdd = images.length < 4;
 
-  const addFile = (e) => {
+  const addFile = async (e) => {
     const files = Array.from(e.target.files || []).slice(0, 4 - images.length);
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = () => onChange([...images, reader.result].slice(0, 4));
-      reader.readAsDataURL(file);
-    });
     e.target.value = '';
+    if (!files.length) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const urls = await Promise.all(files.map(uploadProductImage));
+      onChange([...images, ...urls].slice(0, 4));
+    } catch (err) {
+      setUploadError('Upload failed: ' + (err.message || 'check bucket permissions'));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const addUrl = () => {
@@ -51,20 +60,19 @@ function ImageUploadField({ images, onChange }) {
 
       {canAdd && (
         <>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={addFile}
-            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-gray-800 dark:file:text-blue-400 mb-2"
-          />
+          <label className={`flex items-center gap-2 cursor-pointer w-full px-3 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:border-primary transition mb-2 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <i className="fas fa-upload"></i>
+            {uploading ? 'Uploading...' : 'Upload image(s)'}
+            <input type="file" accept="image/*" multiple onChange={addFile} className="hidden" disabled={uploading} />
+          </label>
+          {uploadError && <p className="text-xs text-red-500 mb-2">{uploadError}</p>}
           <div className="flex gap-2">
             <input
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addUrl())}
-              placeholder="Paste image URL and press Add"
+              placeholder="Or paste image URL and press Add"
               className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
             />
             <button type="button" onClick={addUrl}
