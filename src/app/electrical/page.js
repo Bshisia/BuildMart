@@ -3,6 +3,7 @@
 import PageLayout from '../components/PageLayout';
 import ProductCard from '../components/ProductCard';
 import { useCart } from '../components/CartContext';
+import { useSupplierProducts } from '../components/useSupplierProducts';
 
 const electricalProducts = [
   { id: 601, name: "Copper Wire 2.5mm 100m", price: 8500, originalPrice: 10500, discount: 19, rating: 4.7, reviews: 134, image: "https://picsum.photos/300/300?random=601", alt: "Copper Wire", brand: "WireTech", delivery: "Free delivery" },
@@ -15,6 +16,7 @@ const electricalProducts = [
 
 export default function ElectricalPage() {
   const { addToCart } = useCart();
+  const products = useSupplierProducts('electrical', electricalProducts);
 
   return (
     <PageLayout>
@@ -24,7 +26,7 @@ export default function ElectricalPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {electricalProducts.map((product) => (
+        {products.map((product) => (
           <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
