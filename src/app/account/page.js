@@ -13,10 +13,12 @@ export default function AccountPage() {
   useEffect(() => {
     if (!user) {
       router.push('/login');
+    } else if (user.role === 'supplier') {
+      router.push('/supplier');
     }
   }, [user, router]);
 
-  if (!user) {
+  if (!user || user.role === 'supplier') {
     return null;
   }
 
